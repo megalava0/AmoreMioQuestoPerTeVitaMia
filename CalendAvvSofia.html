@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7 Giorni di Noi • Mini Calendario dell'Avvento</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Great Vibes (calligrafico), Playfair Display (elegante) e Inter (pulito) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        burgundy: '#6B1D2C',
+                        burgundyDark: '#42101B',
+                        plum: '#2B162D',
+                        plumLight: '#3E2142',
+                        sage: '#8FA89B',
+                        sageLight: '#B4C9BE',
+                        gold: '#E6C27A',
+                        goldDark: '#B89242',
+                        cream: '#FAF6F0',
+                    },
+                    fontFamily: {
+                        script: ['"Great Vibes"', 'cursive'],
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Inter"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Sfondo stellato elegante */
+        body {
+            background: radial-gradient(ellipse at top, #3E2142 0%, #2B162D 45%, #160B18 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #FAF6F0;
+        }
+
+        /* Stelle fisse di sfondo */
+        .stars-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background-image: 
+                radial-gradient(1.5px 1.5px at 20px 30px, #E6C27A, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 40px 70px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90px 40px, #E6C27A, rgba(0,0,0,0)),
+                radial-gradient(1.5px 1.5px at 160px 120px, #B4C9BE, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 230px 80px, #ffffff, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 300px 250px;
+            opacity: 0.45;
+            animation: twinkle 6s infinite alternate ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.3; }
+            100% { opacity: 0.65; }
+        }
+
+        /* Canvas Neve */
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Effetto card pacchetto regalo */
+        .gift-card {
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-style: preserve-3d;
+            overflow: hidden;
+        }
+
+        .gift-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, rgba(230, 194, 122, 0.15) 0%, rgba(255,255,255,0) 60%);
+            pointer-events: none;
+        }
+
+        /* Nastri dorati decorativi sui pacchetti */
+        .ribbon-v {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 14px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, rgba(184,146,66,0.2), rgba(230,194,122,0.55), rgba(184,146,66,0.2));
+            pointer-events: none;
+        }
+
+        .ribbon-h {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            height: 14px;
+            transform: translateY(-50%);
+            background: linear-gradient(180deg, rgba(184,146,66,0.2), rgba(230,194,122,0.55), rgba(184,146,66,0.2));
+            pointer-events: none;
+        }
+
+        .gift-card.unlocked:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.6), 0 0 25px rgba(230, 194, 122, 0.35);
+        }
+
+        .gift-card.locked {
+            filter: saturate(0.65) brightness(0.85);
+            cursor: not-allowed;
+        }
+
+        /* Pulsazione delicata per la card del giorno corrente */
+        .pulse-today {
+            animation: softPulse 2.8s infinite ease-in-out;
+        }
+
+        @keyframes softPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(230, 194, 122, 0.4), 0 15px 30px -5px rgba(0,0,0,0.5); }
+            50% { box-shadow: 0 0 0 10px rgba(230, 194, 122, 0), 0 20px 35px -5px rgba(230, 194, 122, 0.3); }
+        }
+
+        /* Animazioni modale */
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.85) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-modal {
+            animation: modalPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Stile scrollbar discreto */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #160B18;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #6B1D2C;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #E6C27A;
+        }
+
+        /* Coriandoli/Stelline */
+        .confetti-piece {
+            position: fixed;
+            pointer-events: none;
+            z-index: 100;
+            animation: fallAndFade 2.6s ease-out forwards;
+        }
+
+        @keyframes fallAndFade {
+            0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.3); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold selection:text-plum">
+
+    <!-- Sfondi atmosferici -->
+    <div class="stars-bg"></div>
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- Contenitore principale -->
+    <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 flex flex-col min-h-screen justify-between">
+        
+        <!-- Header Romantico -->
+        <header class="text-center mb-10 sm:mb-14">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-burgundyDark/70 border border-gold/40 text-gold text-xs sm:text-sm tracking-widest uppercase mb-4 shadow-lg backdrop-blur-sm">
+                <span>✨</span>
+                <span>22 – 28 Dicembre 2026</span>
+                <span>✨</span>
+            </div>
+            
+            <h1 class="font-script text-5xl sm:text-7xl text-gold drop-shadow-[0_2px_12px_rgba(230,194,122,0.45)] mb-3 leading-tight">
+                7 Giorni di Noi
+            </h1>
+            
+            <p class="font-serif italic text-cream/90 text-base sm:text-lg max-w-xl mx-auto leading-relaxed">
+                Un piccolo calendario dell'avvento pensato solo per te: apri una poesia ogni giorno, dal 22 dicembre fino alla magia di fine anno.
+            </p>
+            <p class="font-serif italic text-gold/90 text-sm sm:text-base mt-3 drop-shadow">
+                Ti amo tantissimo, oggi e per sempre ❤️
+            </p>
+        </header>
+
+        <!-- Griglia delle 7 Caselle (Pacchetti Regalo) -->
+        <main id="calendarGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 mb-12">
+            <!-- Le caselle vengono generate dinamicamente via JS -->
+        </main>
+
+        <!-- Footer -->
+        <footer class="text-center text-cream/55 text-xs sm:text-sm pb-4">
+            <p class="font-serif italic text-gold/80 mb-1">Ti amo tantissimo, fatto con tutto il mio amore solo per te ❤️</p>
+            <p>Le caselle che apri vengono ricordate automaticamente sul tuo dispositivo.</p>
+        </footer>
+    </div>
+
+    <!-- MODALE: Biglietto Romantico / Poesia del Giorno -->
+    <div id="surpriseModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div id="modalCard" class="relative w-full max-w-lg rounded-3xl bg-cream text-plum p-7 sm:p-10 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7)] border-2 border-gold/60 animate-modal overflow-hidden">
+            
+            <!-- Decorazione angoli dorati -->
+            <div class="absolute top-3 left-3 w-8 h-8 border-t-2 border-l-2 border-goldDark/50 rounded-tl-xl pointer-events-none"></div>
+            <div class="absolute top-3 right-3 w-8 h-8 border-t-2 border-r-2 border-goldDark/50 rounded-tr-xl pointer-events-none"></div>
+            <div class="absolute bottom-3 left-3 w-8 h-8 border-b-2 border-l-2 border-goldDark/50 rounded-bl-xl pointer-events-none"></div>
+            <div class="absolute bottom-3 right-3 w-8 h-8 border-b-2 border-r-2 border-goldDark/50 rounded-br-xl pointer-events-none"></div>
+
+            <!-- Bottone chiusura -->
+            <button id="closeModalBtn" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-plum/5 hover:bg-burgundy/15 text-burgundy flex items-center justify-center transition" aria-label="Chiudi">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+
+            <!-- Contenuto Biglietto -->
+            <div class="text-center">
+                <div id="modalIcon" class="text-5xl mb-3 drop-shadow-sm">🎁</div>
+                <p id="modalDate" class="text-xs font-semibold uppercase tracking-widest text-burgundy mb-1">22 Dicembre</p>
+                <h2 id="modalTitle" class="font-serif text-2xl sm:text-3xl font-bold text-plum mb-5">Titolo Sorpresa</h2>
+                
+                <div class="w-16 h-0.5 bg-gradient-to-r from-transparent via-goldDark to-transparent mx-auto mb-6"></div>
+                
+                <p id="modalPoem" class="font-serif italic text-plum/90 text-lg sm:text-xl leading-relaxed mb-5 whitespace-pre-line text-center">
+                    Poesia d'amore...
+                </p>
+
+                <p class="font-serif italic text-burgundy font-medium text-base sm:text-lg mb-7">
+                    Ti amo tantissimo ❤️
+                </p>
+
+                <button id="closeModalBtnBottom" class="mt-2 px-8 py-2.5 rounded-full bg-sage text-plum font-semibold text-sm hover:bg-sageLight transition shadow-md active:scale-95">
+                    Chiudi con un bacio 💋
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Piccola notifica toast (mai usare alert!) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[110] px-5 py-2.5 rounded-full bg-burgundy border border-gold/50 text-cream text-sm shadow-xl opacity-0 pointer-events-none transition-all duration-300">
+        Messaggio
+    </div>
+
+    <script>
+        /* =========================================================
+         * 1. LE 7 POESIE BREVI D'AMORE (22 - 28 Dicembre 2026)
+         * ========================================================= */
+        const CALENDAR_DAYS = [
+            {
+                day: 22,
+                month: 12,
+                year: 2026,
+                icon: "❄️",
+                themeColor: "from-burgundyDark to-burgundy",
+                title: "22 Dicembre",
+                poem: "Anche nel freddo di dicembre,\nbasta il tuo nome a scaldarmi il cuore.\nSei il mio rifugio, sei il mio sempre,\nla parte più bella di ogni mio colore."
+            },
+            {
+                day: 23,
+                month: 12,
+                year: 2026,
+                icon: "⭐",
+                themeColor: "from-plumLight to-burgundyDark",
+                title: "23 Dicembre",
+                poem: "Tra mille luci che brillano in città,\nnessuna è chiara come il tuo sguardo.\nOgni momento che vivo con te\nè un dono prezioso, mai arrivato tardi."
+            },
+            {
+                day: 24,
+                month: 12,
+                year: 2026,
+                icon: "✨",
+                themeColor: "from-[#2D4739] to-[#1D3127]",
+                title: "Buona Vigilia",
+                poem: "In questa Vigilia che profuma di festa,\nil mio pensiero più dolce sei solo tu, bimba pucci.\nStringiti al mio cuore, anche se il tempo vola:\nsei la stella più calda che illumina la mia testa."
+            },
+            {
+                day: 25,
+                month: 12,
+                year: 2026,
+                icon: "🎄",
+                themeColor: "from-burgundy to-[#541522]",
+                title: "Buon Natale",
+                poem: "Non servono fiocchi né regali sotto l'albero,\nil mio Natale più bello ha già il tuo sorriso.\nOggi ti stringo forte nei miei pensieri:\nsei la mia casa, il mio piccolo paradiso."
+            },
+            {
+                day: 26,
+                month: 12,
+                year: 2026,
+                icon: "💖",
+                themeColor: "from-[#4A2545] to-plum",
+                title: "26 Dicembre",
+                poem: "Anche quando la distanza ci separa un po',\nti porto sempre stretta nei miei pensieri.\nUn messaggio, un sorriso, e già lo so:\nsei il mio oggi, il mio domani e i miei ieri."
+            },
+            {
+                day: 27,
+                month: 12,
+                year: 2026,
+                icon: "🎶",
+                themeColor: "from-[#324D40] to-plum",
+                title: "27 Dicembre",
+                poem: "Rido con te senza un vero motivo,\nmi perdo nei tuoi occhi come in un film.\nCon te ogni giorno mi sembra più vivo,\nsei la mia musica, il mio miglior rimedio."
+            },
+            {
+                day: 28,
+                month: 12,
+                year: 2026,
+                icon: "🥂",
+                themeColor: "from-burgundyDark via-plumLight to-[#2D4739]",
+                title: "Verso il nuovo anno",
+                poem: "Un'altra settimana volata via,\nun altro anno pronto a cominciare.\nMa la mia unica, grande magia\nè averti qui, da continuare ad amare."
+            }
+        ];
+
+        const STORAGE_KEY_OPENED = 'advent_romantic_2026_opened_v1';
+
+        let openedDays = loadOpenedDays();
+
+        /* =========================================================
+         * 2. FUNZIONI DI SALVATAGGIO LOCALSTORAGE
+         * ========================================================= */
+        function loadOpenedDays() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY_OPENED);
+                if (saved) return JSON.parse(saved);
+            } catch (e) {
+                console.warn('Impossibile leggere lo stato aperture:', e);
+            }
+            return [];
+        }
+
+        function saveOpenedDays() {
+            try {
+                localStorage.setItem(STORAGE_KEY_OPENED, JSON.stringify(openedDays));
+            } catch (e) {
+                console.warn('Impossibile salvare lo stato aperture:', e);
+            }
+        }
+
+        /* =========================================================
+         * 3. GESTIONE DATE E STATO CASELLE
+         * ========================================================= */
+        function getDateStatus(item) {
+            const now = new Date();
+            // Confrontiamo solo Anno, Mese (1-12) e Giorno per evitare problemi di fuso orario
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const target = new Date(item.year, item.month - 1, item.day);
+            const diffTime = target - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            if (diffDays <= 0) {
+                return { unlocked: true, isToday: diffDays === 0, daysLeft: 0 };
+            }
+            return { unlocked: false, isToday: false, daysLeft: diffDays };
+        }
+
+        /* =========================================================
+         * 4. RENDERING DELLA GRIGLIA
+         * ========================================================= */
+        const gridEl = document.getElementById('calendarGrid');
+
+        function renderCalendar() {
+            gridEl.innerHTML = '';
+
+            CALENDAR_DAYS.forEach((item, index) => {
+                const status = getDateStatus(item);
+                const isOpened = openedDays.includes(item.day);
+                // L'ultima card (28 Dicembre) su desktop occupa la larghezza centrale in modo armonioso
+                const isLast = index === 6;
+
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = `
+                    gift-card group relative rounded-3xl p-6 sm:p-7 text-center flex flex-col items-center justify-center min-h-[215px]
+                    bg-gradient-to-br ${item.themeColor} border border-gold/40 shadow-xl
+                    ${status.unlocked ? 'unlocked cursor-pointer' : 'locked'}
+                    ${status.isToday && !isOpened ? 'pulse-today border-gold' : ''}
+                    ${isLast ? 'sm:col-span-2 lg:col-span-3 lg:max-w-md lg:mx-auto lg:w-full' : ''}
+                `;
+
+                // Decorazione nastri
+                const ribbonV = `<div class="ribbon-v"></div>`;
+                const ribbonH = `<div class="ribbon-h"></div>`;
+
+                // Badge stato in alto
+                let badgeHtml = '';
+                if (!status.unlocked) {
+                    const textWait = status.daysLeft === 1 
+                        ? 'Domani' 
+                        : `Tra ${status.daysLeft} giorni`;
+                    badgeHtml = `
+                        <span class="relative z-10 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/45 border border-white/15 text-[11px] font-medium text-cream/85 mb-3 backdrop-blur-sm">
+                            <svg class="w-3 h-3 text-gold" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
+                            ${textWait}
+                        </span>`;
+                } else if (isOpened) {
+                    badgeHtml = `
+                        <span class="relative z-10 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-sage/25 border border-sageLight/40 text-[11px] font-medium text-sageLight mb-3 backdrop-blur-sm">
+                            ✓ Aperto
+                        </span>`;
+                } else if (status.isToday) {
+                    badgeHtml = `
+                        <span class="relative z-10 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gold/25 border border-gold text-[11px] font-semibold text-gold mb-3 backdrop-blur-sm">
+                            ✨ Oggi!
+                        </span>`;
+                } else {
+                    badgeHtml = `
+                        <span class="relative z-10 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/10 border border-gold/40 text-[11px] font-medium text-gold mb-3 backdrop-blur-sm">
+                            Pronto da aprire
+                        </span>`;
+                }
+
+                card.innerHTML = `
+                    ${ribbonV}
+                    ${ribbonH}
+                    <div class="relative z-10 flex flex-col items-center">
+                        ${badgeHtml}
+                        <div class="text-4xl sm:text-5xl mb-2 drop-shadow-[0_4px_8px_rgba(0,0,0,0.4)] transition-transform duration-300 ${status.unlocked ? 'group-hover:scale-110 group-hover:rotate-3' : 'opacity-75'}">
+                            ${status.unlocked ? item.icon : '🎁'}
+                        </div>
+                        <div class="font-serif text-3xl sm:text-4xl font-bold text-gold tracking-wide drop-shadow">
+                            ${item.day}
+                        </div>
+                        <div class="text-xs uppercase tracking-[0.22em] text-cream/85 mt-0.5 font-medium">
+                            Dicembre
+                        </div>
+                        ${!status.unlocked ? `<p class="text-[11px] text-cream/65 mt-2">Aprilo il ${item.day} Dicembre</p>` : `<p class="text-[11px] text-gold/85 mt-2 font-medium opacity-0 group-hover:opacity-100 transition-opacity">Clicca per aprire ✨</p>`}
+                    </div>
+                `;
+
+                card.addEventListener('click', () => {
+                    if (!status.unlocked) {
+                        showToast(`Pazienza amore mio! Aprirai questa sorpresa il ${item.day} Dicembre ❤️`);
+                        return;
+                    }
+                    openSurprise(item);
+                });
+
+                gridEl.appendChild(card);
+            });
+        }
+
+        /* =========================================================
+         * 5. MODALE SORPRESA & EFFETTO CORIANDOLI / STELLINE
+         * ========================================================= */
+        const surpriseModal = document.getElementById('surpriseModal');
+        const modalIcon = document.getElementById('modalIcon');
+        const modalDate = document.getElementById('modalDate');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalPoem = document.getElementById('modalPoem');
+
+        function openSurprise(item) {
+            modalIcon.textContent = item.icon;
+            modalDate.textContent = `${item.day} Dicembre ${item.year}`;
+            modalTitle.textContent = item.title;
+            modalPoem.textContent = item.poem;
+
+            surpriseModal.classList.remove('hidden');
+            surpriseModal.classList.add('flex');
+
+            // Segna come aperto se non in sola anteprima (o salviamolo comunque)
+            if (!openedDays.includes(item.day)) {
+                openedDays.push(item.day);
+                saveOpenedDays();
+                renderCalendar();
+            }
+
+            launchConfetti();
+        }
+
+        function closeSurprise() {
+            surpriseModal.classList.add('hidden');
+            surpriseModal.classList.remove('flex');
+        }
+
+        document.getElementById('closeModalBtn').addEventListener('click', closeSurprise);
+        document.getElementById('closeModalBtnBottom').addEventListener('click', closeSurprise);
+        surpriseModal.addEventListener('click', (e) => {
+            if (e.target === surpriseModal) closeSurprise();
+        });
+
+        function launchConfetti() {
+            const symbols = ['✨', '⭐', '❤️', '❄️', '💫', '💖'];
+            const colors = ['#E6C27A', '#FAF6F0', '#B4C9BE', '#D96B7D'];
+            const count = 38;
+
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti-piece';
+                el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                el.style.left = (window.innerWidth / 2) + 'px';
+                el.style.top = (window.innerHeight / 2) + 'px';
+                el.style.fontSize = (Math.random() * 14 + 12) + 'px';
+                el.style.color = colors[Math.floor(Math.random() * colors.length)];
+
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * 260 + 80;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance - 40;
+                const rot = (Math.random() - 0.5) * 540;
+
+                el.style.setProperty('--tx', `${tx}px`);
+                el.style.setProperty('--ty', `${ty}px`);
+                el.style.setProperty('--rot', `${rot}deg`);
+
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 2600);
+            }
+        }
+
+        /* =========================================================
+         * 6. TOAST DI NOTIFICA
+         * ========================================================= */
+        let toastTimer = null;
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.textContent = text;
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
+            }, 3200);
+        }
+
+        /* =========================================================
+         * 9. ANIMAZIONE FIOCCHI DI NEVE (CANVAS)
+         * ========================================================= */
+        const canvas = document.getElementById('snowCanvas');
+        const ctx = canvas.getContext('2d');
+        let flakes = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function initSnow() {
+            resizeCanvas();
+            flakes = [];
+            const numFlakes = Math.min(85, Math.floor(window.innerWidth / 15));
+            for (let i = 0; i < numFlakes; i++) {
+                flakes.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 2.5 + 0.8,
+                    speedY: Math.random() * 0.7 + 0.25,
+                    speedX: (Math.random() - 0.5) * 0.4,
+                    opacity: Math.random() * 0.55 + 0.2
+                });
+            }
+        }
+
+        function drawSnow() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            flakes.forEach(f => {
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(250, 246, 240, ${f.opacity})`;
+                ctx.fill();
+
+                f.y += f.speedY;
+                f.x += f.speedX + Math.sin(f.y * 0.01) * 0.15;
+
+                if (f.y > canvas.height + 5) {
+                    f.y = -5;
+                    f.x = Math.random() * canvas.width;
+                }
+                if (f.x > canvas.width + 5) f.x = -5;
+                if (f.x < -5) f.x = canvas.width + 5;
+            });
+            requestAnimationFrame(drawSnow);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        window.onload = function () {
+            renderCalendar();
+            initSnow();
+            drawSnow();
+        };
+    </script>
+</body>
+</html>
