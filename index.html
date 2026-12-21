@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+index_html = """<!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="UTF-8">
@@ -60,9 +60,9 @@
         }
         .card {
             display: flex;
-            flex-direction: column;
-            gap: 4px;
-            padding: 20px 22px;
+            align-items: center;
+            justify-content: center;
+            padding: 22px 24px;
             border-radius: 22px;
             text-decoration: none;
             color: #FAF6F0;
@@ -85,16 +85,13 @@
         }
         .title {
             font-family: 'Playfair Display', serif;
-            font-size: 1.2rem;
+            font-size: 1.15rem;
             font-weight: 600;
             color: #ffe3ec;
+            line-height: 1.35;
         }
         .card.calendar .title {
             color: #E6C27A;
-        }
-        .desc {
-            font-size: 0.85rem;
-            color: rgba(250, 246, 240, 0.78);
         }
         footer {
             margin-top: 26px;
@@ -113,12 +110,10 @@
 
         <div class="choices">
             <a class="card heart" href="./cuoreSofia.html">
-                <span class="title">❤️ Cuore Interattivo</span>
-                <span class="desc">Sfondo nero, scritte &ldquo;ti amo sofia&rdquo; ed effetto lente al tocco</span>
+                <span class="title">cuore per l'amore mio</span>
             </a>
             <a class="card calendar" href="./CalendAvvSofia.html">
-                <span class="title">🎄 7 Giorni di Noi</span>
-                <span class="desc">Mini calendario dell&rsquo;Avvento dal 22 al 28 dicembre</span>
+                <span class="title">❤️ regali per l'amore mio 💖💕💘</span>
             </a>
         </div>
 
@@ -126,3 +121,9 @@
     </main>
 </body>
 </html>
+"""
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(index_html)
+print("Aggiornato index.html")
+
