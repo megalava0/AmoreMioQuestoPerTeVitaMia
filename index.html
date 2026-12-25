@@ -6,7 +6,7 @@
     <title>Per Sofia ❤️</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Outfit:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; }
         html, body {
@@ -14,7 +14,7 @@
             min-height: 100vh;
             background: radial-gradient(ellipse at top, #3E2142 0%, #2B162D 48%, #09050a 100%);
             color: #FAF6F0;
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            font-family: 'Outfit', system-ui, -apple-system, sans-serif;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -80,6 +80,10 @@
             background: linear-gradient(135deg, #8e1d35 0%, #4a0e1b 100%);
             border-color: rgba(230, 194, 122, 0.7);
         }
+        .card.tree {
+            background: linear-gradient(135deg, #274c3b 0%, #142a20 100%);
+            border-color: rgba(230, 194, 122, 0.68);
+        }
         .card:active {
             transform: scale(0.98);
         }
@@ -95,7 +99,8 @@
             line-height: 1.35;
         }
         .card.calendar .title,
-        .card.gift .title {
+        .card.gift .title,
+        .card.tree .title {
             color: #E6C27A;
         }
         footer {
@@ -111,7 +116,7 @@
     <main class="wrap">
         <div class="badge">✨ Scegli cosa aprire ✨</div>
         <h1>Per Sofia</h1>
-        <p>Ho preparato tre piccole cose per te, scegli tu da dove iniziare.</p>
+        <p>Ho preparato quattro piccole cose per te, scegli tu da dove iniziare.</p>
 
         <div class="choices">
             <a class="card heart" href="./cuoreSofia.html">
@@ -122,6 +127,9 @@
             </a>
             <a class="card gift" href="./nataleSofia.html">
                 <span class="title">🎁 Buon Natale amore mio 🌹💋❤️</span>
+            </a>
+            <a class="card tree" href="./alberoSofia.html">
+                <span class="title">🎄 L'albero dei 16 pacchetti 🎁</span>
             </a>
         </div>
 
