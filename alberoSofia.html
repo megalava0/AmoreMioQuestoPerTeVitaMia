@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Albero dei Pacchetti per Sofia 🎄</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Outfit:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: radial-gradient(ellipse at 50% 18%, #2e1530 0%, #160a19 52%, #060208 100%);
+            color: #faf6f0;
+            font-family: 'Outfit', system-ui, sans-serif;
+            overflow-x: hidden;
+        }
+        #snowCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Top bar */
+        .top-bar {
+            position: relative;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px 0;
+            max-width: 520px;
+            margin: 0 auto;
+        }
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(20, 9, 24, 0.72);
+            border: 1px solid rgba(230, 194, 122, 0.42);
+            color: #faf6f0;
+            font-size: 0.8rem;
+            text-decoration: none;
+            backdrop-filter: blur(8px);
+        }
+        .pill-gold {
+            color: #e6c27a;
+            font-weight: 600;
+        }
+
+        /* Header */
+        header {
+            position: relative;
+            z-index: 4;
+            text-align: center;
+            padding: 14px 18px 6px;
+        }
+        header h1 {
+            margin: 0;
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(2.6rem, 10vw, 3.8rem);
+            font-weight: 400;
+            color: #e6c27a;
+            line-height: 1.02;
+            text-shadow: 0 2px 20px rgba(230, 194, 122, 0.35);
+        }
+        header p {
+            margin: 6px 0 0;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 0.94rem;
+            color: rgba(250, 246, 240, 0.85);
+        }
+
+        /* Albero stilizzato con 16 pacchetti */
+        .tree-wrap {
+            position: relative;
+            z-index: 4;
+            max-width: 440px;
+            margin: 14px auto 28px;
+            padding: 12px 14px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .star-top {
+            font-size: 2.35rem;
+            filter: drop-shadow(0 0 14px rgba(230, 194, 122, 0.85));
+            animation: twinkle 2.4s ease-in-out infinite;
+            margin-bottom: -2px;
+        }
+        @keyframes twinkle {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.14) rotate(6deg); }
+        }
+        .tree-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+        }
+        .tree-trunk {
+            width: 46px;
+            height: 36px;
+            border-radius: 6px 6px 10px 10px;
+            background: linear-gradient(180deg, #5c321e 0%, #3a1d10 100%);
+            border: 1px solid rgba(230, 194, 122, 0.35);
+            margin-top: 4px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Singolo pacchetto */
+        .gift {
+            position: relative;
+            width: 58px;
+            height: 58px;
+            border-radius: 14px;
+            border: 1.5px solid rgba(230, 194, 122, 0.6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.25s ease;
+            overflow: hidden;
+        }
+        .gift::before {
+            content: '';
+            position: absolute;
+            top: 0; bottom: 0; left: 50%;
+            width: 8px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, rgba(184,139,52,0.35), rgba(242,213,141,0.75), rgba(184,139,52,0.35));
+            pointer-events: none;
+        }
+        .gift::after {
+            content: '';
+            position: absolute;
+            left: 0; right: 0; top: 50%;
+            height: 8px;
+            transform: translateY(-50%);
+            background: linear-gradient(180deg, rgba(184,139,52,0.35), rgba(242,213,141,0.75), rgba(184,139,52,0.35));
+            pointer-events: none;
+        }
+        .gift:active {
+            transform: scale(0.92);
+        }
+        .gift:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 14px 26px rgba(0, 0, 0, 0.55), 0 0 16px rgba(230, 194, 122, 0.35);
+        }
+        .gift .num {
+            position: relative;
+            z-index: 2;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #fffaf0;
+            background: rgba(15, 7, 18, 0.62);
+            border: 1px solid rgba(230, 194, 122, 0.5);
+            border-radius: 999px;
+            padding: 1px 6px;
+            line-height: 1.2;
+        }
+        .gift .ico {
+            position: relative;
+            z-index: 2;
+            font-size: 1.15rem;
+            margin-bottom: 1px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.45));
+        }
+        .gift.opened {
+            border-color: rgba(180, 201, 190, 0.75);
+            filter: brightness(0.92);
+        }
+        .gift.opened .num {
+            background: rgba(38, 66, 54, 0.85);
+            color: #d6efe2;
+        }
+
+        /* Colori pacchetti (rosso rubino, verde abete, prugna, oro scuro) */
+        .c-red   { background: linear-gradient(145deg, #8e1d35, #4d0d1b); }
+        .c-green { background: linear-gradient(145deg, #274c3b, #142a20); }
+        .c-plum  { background: linear-gradient(145deg, #542352, #2b102a); }
+        .c-gold  { background: linear-gradient(145deg, #8a6621, #4a340b); }
+
+        /* Banner completamento */
+        .done-banner {
+            position: relative;
+            z-index: 4;
+            max-width: 390px;
+            margin: 0 auto 28px;
+            padding: 14px 18px;
+            border-radius: 20px;
+            background: rgba(107, 29, 44, 0.62);
+            border: 1px solid rgba(230, 194, 122, 0.65);
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 0.96rem;
+            color: #ffe8ef;
+            backdrop-filter: blur(8px);
+            display: none;
+        }
+        .done-banner.show {
+            display: block;
+            animation: popIn 0.4s ease;
+        }
+
+        /* Modale pacchetto aperto */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(6, 2, 8, 0.76);
+            backdrop-filter: blur(6px);
+        }
+        .modal-backdrop.open {
+            display: flex;
+        }
+        .card {
+            position: relative;
+            width: 100%;
+            max-width: 390px;
+            padding: 30px 24px 24px;
+            border-radius: 26px;
+            background: linear-gradient(165deg, #fffaf3 0%, #f8ede0 100%);
+            color: #3a1622;
+            border: 2px solid #e6c27a;
+            box-shadow: 0 28px 65px rgba(0, 0, 0, 0.75), 0 0 36px rgba(230, 194, 122, 0.25);
+            text-align: center;
+            animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.86) translateY(18px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .m-icon { font-size: 2.35rem; margin-bottom: 6px; }
+        .m-tag {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #8e1d35;
+            margin-bottom: 6px;
+        }
+        .card h2 {
+            margin: 0 0 12px;
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.55rem;
+            font-weight: 400;
+            color: #6b1d2c;
+            line-height: 1.05;
+        }
+        .divider {
+            width: 68px;
+            height: 1.5px;
+            background: linear-gradient(90deg, transparent, #c99d42, transparent);
+            margin: 0 auto 16px;
+        }
+        .card p {
+            margin: 0 0 22px;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.08rem;
+            line-height: 1.62;
+            color: #3a1622;
+        }
+        .btn-close {
+            padding: 10px 24px;
+            border-radius: 999px;
+            border: 1px solid #c99d42;
+            background: linear-gradient(135deg, #8e1d35, #5c0f20);
+            color: #fff6f9;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .btn-close:active { transform: scale(0.96); }
+
+        @media (max-width: 390px) {
+            .gift { width: 52px; height: 52px; border-radius: 12px; }
+            .tree-row { gap: 7px; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="snowCanvas"></canvas>
+
+    <div class="top-bar">
+        <a class="pill" href="./index.html">← Menu</a>
+        <div class="pill pill-gold" id="counter">🎁 0 / 16 aperti</div>
+    </div>
+
+    <header>
+        <h1>L'Albero dei Pacchetti</h1>
+        <p>16 piccoli regali per te, aprili quando vuoi tu</p>
+    </header>
+
+    <main class="tree-wrap" id="treeWrap"></main>
+
+    <div class="done-banner" id="doneBanner">
+        Hai aperto tutti i 16 pacchetti! Buone feste amore mio, ti amo tantissimo ❤️
+    </div>
+
+    <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true">
+        <div class="card">
+            <div class="m-icon" id="mIcon">🎁</div>
+            <div class="m-tag" id="mTag">Pacchetto 1</div>
+            <h2 id="mTitle">Per te</h2>
+            <div class="divider"></div>
+            <p id="mText">Messaggio...</p>
+            <button class="btn-close" id="closeBtn" type="button">Rimetti sull'albero ✨</button>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'sofia_albero_pacchetti_v1';
+
+        const GIFTS = [
+            // Fila 1 (1 pacchetto)
+            { id: 1,  color: 'c-gold',  icon: '⭐', title: 'Il tuo sorriso', text: 'Se potessi impacchettare una sola cosa oggi, sarebbe il tuo sorriso per portarlo sempre con me.' },
+            // Fila 2 (2 pacchetti)
+            { id: 2,  color: 'c-red',   icon: '🌹', title: 'Una rosa rossa', text: 'Una rosa virtuale in attesa di dartela vera, con un biglietto scritto a mano.' },
+            { id: 3,  color: 'c-green', icon: '💋', title: 'Un bacio lento', text: 'Un bacio senza fretta, messo da parte qui per quando non ci saranno più schermi tra noi.' },
+            // Fila 3 (3 pacchetti)
+            { id: 4,  color: 'c-plum',  icon: '💌', title: 'Un grazie sincero', text: 'Grazie perché anche nei giorni pieni di cose da fare riesci sempre a farmi sentire leggero.' },
+            { id: 5,  color: 'c-gold',  icon: '✨', title: 'La tua luce', text: 'Non ti rendi nemmeno conto di quanto sei bella quando sei semplicemente te stessa.' },
+            { id: 6,  color: 'c-red',   icon: '❤️', title: 'Un posto fisso', text: 'Nel mio cuore hai già il posto migliore in prima fila, prenotato per sempre.' },
+            // Fila 4 (4 pacchetti)
+            { id: 7,  color: 'c-green', icon: '🌸', title: 'Un fiore di calma', text: 'Quando hai la testa piena, respira piano e ricordati che non devi affrontare niente da sola.' },
+            { id: 8,  color: 'c-red',   icon: '💖', title: 'Dolcezza doppia', text: 'Oggi hai il permesso ufficiale di farti coccolare (almeno a parole) il doppio del solito.' },
+            { id: 9,  color: 'c-plum',  icon: '🌙', title: 'Buonanotte sicura', text: 'Anche se dormiamo in due città diverse, ci addormentiamo sotto lo stesso cielo.' },
+            { id: 10, color: 'c-green', icon: '🎶', title: 'Una canzone per te', text: 'La prossima volta che ascolti la tua canzone preferita, pensami: sto sorridendo anche io.' },
+            // Fila 5 (6 pacchetti alla base dell'albero)
+            { id: 11, color: 'c-gold',  icon: '🌷', title: 'Un tulipano', text: 'Un pensiero semplice e pulito, proprio come quello che mi fai provare quando mi scrivi.' },
+            { id: 12, color: 'c-red',   icon: '😘', title: 'Mille baci', text: 'Un pacchetto enorme pieno solo di baci sulla fronte, sulle guance e sul naso.' },
+            { id: 13, color: 'c-plum',  icon: '💕', title: 'Una risata', text: 'Un buono immaginario per ridere in chat di qualcosa di assurdo fino a tardi.' },
+            { id: 14, color: 'c-green', icon: '💐', title: 'Un mazzo intero', text: 'Rose, tulipani e fiori di campo: se non bastava un fiore solo, eccoli tutti insieme.' },
+            { id: 15, color: 'c-red',   icon: '💘', title: 'Il mio tifo', text: 'Qualsiasi cosa tu scelga di fare quest’anno, ricordati che io sono il tuo primo tifoso.' },
+            { id: 16, color: 'c-gold',  icon: '👑', title: 'La parte migliore', text: 'Il regalo più grande quest’anno sei tu nella mia vita. Ti amo tantissimo, Sofia!' }
+        ];
+
+        const ROWS = [
+            [0],
+            [1, 2],
+            [3, 4, 5],
+            [6, 7, 8, 9],
+            [10, 11, 12, 13, 14, 15]
+        ];
+
+        let opened = new Set();
+        try {
+            opened = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+        } catch (e) {}
+
+        const treeWrap = document.getElementById('treeWrap');
+        const counterEl = document.getElementById('counter');
+        const doneBanner = document.getElementById('doneBanner');
+        const modal = document.getElementById('modal');
+        const closeBtn = document.getElementById('closeBtn');
+
+        function saveOpened() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify([...opened]));
+            } catch (e) {}
+        }
+
+        function updateCounter() {
+            counterEl.textContent = `🎁 ${opened.size} / ${GIFTS.length} aperti`;
+            if (opened.size === GIFTS.length) {
+                doneBanner.classList.add('show');
+            }
+        }
+
+        function renderTree() {
+            treeWrap.innerHTML = '';
+            const star = document.createElement('div');
+            star.className = 'star-top';
+            star.textContent = '🌟';
+            treeWrap.appendChild(star);
+
+            ROWS.forEach((indices) => {
+                const row = document.createElement('div');
+                row.className = 'tree-row';
+                indices.forEach((idx) => {
+                    const g = GIFTS[idx];
+                    const isOpened = opened.has(g.id);
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `gift ${g.color}${isOpened ? ' opened' : ''}`;
+                    btn.setAttribute('aria-label', `Pacchetto ${g.id}`);
+                    btn.innerHTML = `<span class="ico">${isOpened ? g.icon : '🎁'}</span><span class="num">${isOpened ? '✓' : g.id}</span>`;
+                    btn.addEventListener('click', () => openGift(g));
+                    row.appendChild(btn);
+                });
+                treeWrap.appendChild(row);
+            });
+
+            const trunk = document.createElement('div');
+            trunk.className = 'tree-trunk';
+            treeWrap.appendChild(trunk);
+        }
+
+        function openGift(g) {
+            opened.add(g.id);
+            saveOpened();
+            updateCounter();
+            renderTree();
+
+            document.getElementById('mIcon').textContent = g.icon;
+            document.getElementById('mTag').textContent = `Pacchetto ${g.id} di ${GIFTS.length}`;
+            document.getElementById('mTitle').textContent = g.title;
+            document.getElementById('mText').textContent = g.text;
+            modal.classList.add('open');
+        }
+
+        closeBtn.addEventListener('click', () => modal.classList.remove('open'));
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.remove('open');
+        });
+
+        // Neve leggera di sfondo
+        const canvas = document.getElementById('snowCanvas');
+        const ctx = canvas.getContext('2d');
+        let flakes = [];
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            flakes = Array.from({ length: Math.min(70, Math.floor(window.innerWidth / 12)) }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 2 + 0.7,
+                vy: Math.random() * 0.65 + 0.2,
+                vx: (Math.random() - 0.5) * 0.35,
+                a: Math.random() * 0.45 + 0.15
+            }));
+        }
+        function snow() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (const f of flakes) {
+                ctx.fillStyle = `rgba(250, 246, 240, ${f.a})`;
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                ctx.fill();
+                f.y += f.vy;
+                f.x += f.vx;
+                if (f.y > canvas.height + 5) { f.y = -5; f.x = Math.random() * canvas.width; }
+                if (f.x > canvas.width + 5) f.x = -5;
+                if (f.x < -5) f.x = canvas.width + 5;
+            }
+            requestAnimationFrame(snow);
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+        updateCounter();
+        renderTree();
+        snow();
+    </script>
+</body>
+</html>
