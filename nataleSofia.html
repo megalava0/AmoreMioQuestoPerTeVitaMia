@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Buon Natale Sofia ❤️</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 35%, #3b1220 0%, #190710 55%, #070205 100%);
+            color: #faf6f0;
+            font-family: 'Outfit', system-ui, sans-serif;
+        }
+        #fxCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .stage {
+            position: relative;
+            z-index: 3;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 22px;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        .header.dim {
+            opacity: 0;
+            transform: translateY(-16px) scale(0.95);
+            pointer-events: none;
+            position: absolute;
+        }
+        .tag {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(107, 29, 44, 0.55);
+            border: 1px solid rgba(230, 194, 122, 0.5);
+            color: #e6c27a;
+            font-size: 0.75rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        h1 {
+            margin: 0;
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(3rem, 11vw, 4.6rem);
+            font-weight: 400;
+            color: #e6c27a;
+            line-height: 1.05;
+            text-shadow: 0 4px 24px rgba(230, 194, 122, 0.35);
+        }
+        .subtitle {
+            margin: 8px 0 0;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: rgba(250, 246, 240, 0.88);
+            font-size: 1rem;
+        }
+
+        /* Pacco regalo */
+        .gift-wrap {
+            position: relative;
+            width: 190px;
+            height: 185px;
+            cursor: pointer;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            transition: transform 0.55s ease, opacity 0.5s ease;
+        }
+        .gift-wrap.hidden-box {
+            transform: scale(0.6) translateY(30px);
+            opacity: 0;
+            pointer-events: none;
+            position: absolute;
+        }
+        .gift-wrap.shaking {
+            animation: shake 0.5s ease-in-out infinite;
+        }
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            20% { transform: rotate(-6deg) scale(1.03); }
+            40% { transform: rotate(6deg) scale(1.04); }
+            60% { transform: rotate(-4deg) scale(1.03); }
+            80% { transform: rotate(4deg) scale(1.02); }
+        }
+        .gift-shadow {
+            position: absolute;
+            bottom: -14px;
+            width: 160px;
+            height: 26px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.65);
+            filter: blur(8px);
+        }
+        .gift-box {
+            position: relative;
+            width: 164px;
+            height: 126px;
+            border-radius: 14px;
+            background: linear-gradient(145deg, #8e1d35 0%, #5c0f20 65%, #3a0712 100%);
+            border: 1.5px solid rgba(230, 194, 122, 0.55);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65), inset 0 2px 10px rgba(255, 255, 255, 0.14);
+            overflow: hidden;
+        }
+        .gift-box .ribbon-v {
+            position: absolute;
+            top: 0; bottom: 0; left: 50%;
+            width: 28px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, #b88b34, #f2d58d, #b88b34);
+        }
+        .gift-lid {
+            position: absolute;
+            top: 26px;
+            width: 184px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(145deg, #a62440 0%, #6d1226 100%);
+            border: 1.5px solid rgba(230, 194, 122, 0.65);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+            transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+            z-index: 4;
+        }
+        .gift-lid .ribbon-v {
+            position: absolute;
+            top: 0; bottom: 0; left: 50%;
+            width: 28px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, #b88b34, #f2d58d, #b88b34);
+        }
+        .bow {
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 88px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .bow::before, .bow::after {
+            content: '';
+            width: 38px;
+            height: 26px;
+            border: 5px solid #e6c27a;
+            border-radius: 50% 50% 0 50%;
+            box-shadow: 0 0 12px rgba(230, 194, 122, 0.35);
+        }
+        .bow::after {
+            border-radius: 50% 50% 50% 0;
+            margin-left: -6px;
+        }
+        .gift-wrap.opened .gift-lid {
+            transform: translateY(-210px) rotate(-26deg) scale(0.9);
+            opacity: 0;
+        }
+
+        /* Letterina lunga */
+        .letter {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            max-height: 86vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 34px 26px 28px;
+            border-radius: 26px;
+            background: linear-gradient(165deg, #fffaf3 0%, #f8ede0 100%);
+            color: #3a1622;
+            border: 2px solid #e6c27a;
+            box-shadow: 0 28px 60px rgba(0, 0, 0, 0.7), 0 0 36px rgba(230, 194, 122, 0.25);
+            text-align: center;
+            opacity: 0;
+            transform: scale(0.75) translateY(40px);
+            pointer-events: none;
+            transition: opacity 0.65s ease, transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .letter.show {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+        }
+        .letter-corner {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border-color: rgba(184, 139, 52, 0.55);
+            border-style: solid;
+            pointer-events: none;
+        }
+        .c-tl { top: 12px; left: 12px; border-width: 2px 0 0 2px; border-radius: 10px 0 0 0; }
+        .c-tr { top: 12px; right: 12px; border-width: 2px 2px 0 0; border-radius: 0 10px 0 0; }
+        .c-bl { bottom: 12px; left: 12px; border-width: 0 0 2px 2px; border-radius: 0 0 0 10px; }
+        .c-br { bottom: 12px; right: 12px; border-width: 0 2px 2px 0; border-radius: 0 0 10px 0; }
+
+        .letter-emojis {
+            font-size: 1.55rem;
+            letter-spacing: 0.22em;
+            margin-bottom: 6px;
+        }
+        .letter-date {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #8e1d35;
+            margin-bottom: 8px;
+        }
+        .letter-title {
+            margin: 0 0 14px;
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.9rem;
+            font-weight: 400;
+            color: #6b1d2c;
+            line-height: 1.05;
+        }
+        .divider {
+            width: 72px;
+            height: 1.5px;
+            background: linear-gradient(90deg, transparent, #c99d42, transparent);
+            margin: 0 auto 18px;
+        }
+        .letter-body {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            line-height: 1.72;
+            color: #3a1622;
+            margin: 0 0 16px;
+            text-align: center;
+        }
+        .letter-body p {
+            margin: 0 0 14px;
+        }
+        .letter-sign {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-weight: 600;
+            color: #8e1d35;
+            font-size: 1.1rem;
+            margin: 8px 0 20px;
+        }
+        .letter-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+        .btn {
+            padding: 10px 18px;
+            border-radius: 999px;
+            border: 1px solid #c99d42;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        .btn:active { transform: scale(0.95); }
+        .btn-more {
+            background: linear-gradient(135deg, #8e1d35, #5c0f20);
+            color: #fff6f9;
+        }
+        .btn-replay {
+            background: transparent;
+            color: #6b1d2c;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="fxCanvas"></canvas>
+
+    <main class="stage">
+        <div class="header" id="header">
+            <div class="tag">🎄 25 Dicembre • Per Sofia 🎄</div>
+            <h1>Buon Natale</h1>
+            <p class="subtitle">Tocca il pacco regalo per aprirlo</p>
+        </div>
+
+        <div class="gift-wrap" id="giftWrap" role="button" tabindex="0" aria-label="Apri il pacco regalo di Natale">
+            <div class="gift-lid">
+                <div class="bow"></div>
+                <div class="ribbon-v"></div>
+            </div>
+            <div class="gift-box">
+                <div class="ribbon-v"></div>
+            </div>
+            <div class="gift-shadow"></div>
+        </div>
+
+        <article class="letter" id="letter" aria-live="polite">
+            <div class="letter-corner c-tl"></div>
+            <div class="letter-corner c-tr"></div>
+            <div class="letter-corner c-bl"></div>
+            <div class="letter-corner c-br"></div>
+
+            <div class="letter-emojis">🌹 💋 ❤️</div>
+            <div class="letter-date">25 Dicembre 2026</div>
+            <h2 class="letter-title">Buon Natale, Sofia</h2>
+            <div class="divider"></div>
+
+            <div class="letter-body">
+                <p>Amore mio,</p>
+
+                <p>oggi è Natale e, anche se ci sono chilometri tra noi e non posso ancora stringerti come vorrei, ti giuro che non c’è un solo istante in cui non ti senta qui vicino a me. Dentro questo piccolo pacco regalo ho cercato di chiudere tutto quello che vorrei darti dal vivo proprio adesso: un mazzo enorme di fiori, mille baci lenti e tutti i battiti del mio cuore.</p>
+
+                <p>Voglio dirti grazie. Grazie per ogni risata che mi fai fare anche nelle giornate pesanti, per ogni messaggio che mi cambia subito l’umore, per la dolcezza che porti nella mia vita senza nemmeno accorgertene. Con te anche le cose più semplici diventano speciali, e la distanza, per quanto a volte faccia arrabbiare, non riesce mai a togliere niente a quello che provo per te — anzi, mi ricorda solo quanto vali e quanto ci tenga a noi.</p>
+
+                <p>Ti guardo immaginando il giorno in cui non dovremo più mandarci un cuore su uno schermo, ma potrò finalmente portarti i fiori veri, guardarti negli occhi e darti tutti i baci che ti devo uno dopo l’altro. Fino ad allora, ricordati sempre che sei il mio pensiero fisso al mattino, la mia calma la sera e la parte più bella di questo Natale e di tutto il mio anno.</p>
+
+                <p>Non cambiare mai, continua a brillare così come sai fare tu. Io sarò sempre qui a fare il tifo per te, a sceglierti ogni giorno e ad amarti più di ieri.</p>
+            </div>
+
+            <p class="letter-sign">
+                Buon Natale amore mio, ti amo tantissimo ❤️<br>
+                Sempre tuo, Diego
+            </p>
+
+            <div class="letter-actions">
+                <button class="btn btn-more" id="moreBtn" type="button">Altri fiori, baci e cuori 🌹💋</button>
+                <button class="btn btn-replay" id="replayBtn" type="button">Chiudi regalo 🎁</button>
+            </div>
+        </article>
+    </main>
+
+    <script>
+        const canvas = document.getElementById('fxCanvas');
+        const ctx = canvas.getContext('2d');
+        const header = document.getElementById('header');
+        const giftWrap = document.getElementById('giftWrap');
+        const letter = document.getElementById('letter');
+        const moreBtn = document.getElementById('moreBtn');
+        const replayBtn = document.getElementById('replayBtn');
+
+        const ITEMS = ['🌹', '🌸', '🌷', '💐', '💋', '😘', '❤️', '💖', '💕', '💘', '✨'];
+
+        let width = 0, height = 0, dpr = 1;
+        let particles = [];
+        let opened = false;
+        let burstTimer = null;
+
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+            canvas.style.width = width + 'px';
+            canvas.style.height = height + 'px';
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function spawnBurst(count = 44, fromCenter = false) {
+            const originX = fromCenter ? width / 2 : (giftWrap.getBoundingClientRect().left + giftWrap.getBoundingClientRect().width / 2 || width / 2);
+            const originY = fromCenter ? height * 0.48 : (giftWrap.getBoundingClientRect().top + giftWrap.getBoundingClientRect().height * 0.42 || height * 0.5);
+
+            for (let i = 0; i < count; i++) {
+                const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
+                const speed = 5.5 + Math.random() * 10.5;
+                particles.push({
+                    x: originX + (Math.random() - 0.5) * 60,
+                    y: originY,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 2.0,
+                    size: 20 + Math.random() * 20,
+                    rot: (Math.random() - 0.5) * 0.8,
+                    vRot: (Math.random() - 0.5) * 0.12,
+                    alpha: 1,
+                    gravity: 0.14 + Math.random() * 0.08,
+                    glyph: ITEMS[Math.floor(Math.random() * ITEMS.length)]
+                });
+            }
+        }
+
+        function openGift() {
+            if (opened) return;
+            opened = true;
+            giftWrap.classList.add('shaking');
+
+            setTimeout(() => {
+                giftWrap.classList.remove('shaking');
+                giftWrap.classList.add('opened');
+                spawnBurst(60, false);
+
+                setTimeout(() => {
+                    header.classList.add('dim');
+                    giftWrap.classList.add('hidden-box');
+                    letter.classList.add('show');
+                }, 480);
+
+                let waves = 0;
+                burstTimer = setInterval(() => {
+                    spawnBurst(14, true);
+                    waves++;
+                    if (waves >= 6) {
+                        clearInterval(burstTimer);
+                        burstTimer = null;
+                    }
+                }, 520);
+            }, 420);
+        }
+
+        function resetGift() {
+            opened = false;
+            if (burstTimer) {
+                clearInterval(burstTimer);
+                burstTimer = null;
+            }
+            letter.classList.remove('show');
+            header.classList.remove('dim');
+            giftWrap.classList.remove('hidden-box', 'opened', 'shaking');
+        }
+
+        function loop() {
+            ctx.clearRect(0, 0, width, height);
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += p.gravity;
+                p.vx *= 0.992;
+                p.rot += p.vRot;
+
+                if (p.y > height - 60) {
+                    p.alpha -= 0.025;
+                }
+                if (p.alpha <= 0.02 || p.y > height + 80) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.font = `${p.size}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+                ctx.fillText(p.glyph, 0, 0);
+                ctx.restore();
+            }
+
+            requestAnimationFrame(loop);
+        }
+
+        giftWrap.addEventListener('click', openGift);
+        moreBtn.addEventListener('click', () => spawnBurst(36, true));
+        replayBtn.addEventListener('click', resetGift);
+        window.addEventListener('resize', resize);
+
+        resize();
+        loop();
+    </script>
+</body>
+</html>
