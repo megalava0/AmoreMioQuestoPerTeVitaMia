@@ -76,6 +76,10 @@
         .card.calendar {
             background: linear-gradient(135deg, #6B1D2C 0%, #42101B 100%);
         }
+        .card.gift {
+            background: linear-gradient(135deg, #8e1d35 0%, #4a0e1b 100%);
+            border-color: rgba(230, 194, 122, 0.7);
+        }
         .card:active {
             transform: scale(0.98);
         }
@@ -90,7 +94,8 @@
             color: #ffe3ec;
             line-height: 1.35;
         }
-        .card.calendar .title {
+        .card.calendar .title,
+        .card.gift .title {
             color: #E6C27A;
         }
         footer {
@@ -106,14 +111,17 @@
     <main class="wrap">
         <div class="badge">✨ Scegli cosa aprire ✨</div>
         <h1>Per Sofia</h1>
-        <p>Ho preparato due piccole cose per te, scegli tu da dove iniziare.</p>
+        <p>Ho preparato tre piccole cose per te, scegli tu da dove iniziare.</p>
 
         <div class="choices">
             <a class="card heart" href="./cuoreSofia.html">
-                <span class="title">❤️ cuore per l'amore mio ❤️</span>
+                <span class="title">cuore per l'amore mio</span>
             </a>
             <a class="card calendar" href="./CalendAvvSofia.html">
-                <span class="title">❤️ regali per l'amore mio ❤️</span>
+                <span class="title">❤️ regali per l'amore mio 💖💕💘</span>
+            </a>
+            <a class="card gift" href="./nataleSofia.html">
+                <span class="title">🎁 Buon Natale amore mio 🌹💋❤️</span>
             </a>
         </div>
 
